@@ -9,6 +9,7 @@ Pilot countries: Slovakia, Croatia, Slovenia.
 | File | Purpose |
 |---|---|
 | `schema.sql` | DDL for all 7 tables, indexes, and the 3-country seed rows |
+| `queries/midterm_queries.sql` | INSERT, UPDATE, DELETE, and SELECT examples for the demo (planned, see Team) |
 | `README.md` | This file |
 
 Data files are not stored in this repo. Download them from the sources below and keep them out of git.
@@ -37,8 +38,31 @@ The script drops and recreates the tables, so it is safe to re-run on a clean da
 | `FTWFieldPolygon` | Field polygons from FTW |
 | `FAOStatRL` | FAOSTAT cropland (RL domain) statistics |
 | `DisagreementResult` | Computed comparisons between FTW and FAOSTAT by country, region, and year |
-| `"User"` | App users |
+| `"User"` | App users. The name must be quoted in every query because `user` is a reserved word |
 | `QueryLog` | Natural-language questions and the SQL the agent generated |
+
+## Data facts to know before loading or querying
+
+These come from checking the sources and the downloaded files. Re-verify any item marked as a file check before relying on it.
+
+**FTW (Fields of The World)**
+- The vector data is GeoParquet, split by year and UTM zone (`vector/{year}/zone=NN/utm{NN}.parquet`). It is not split by country. Slovakia, Croatia, and Slovenia fall in zones 33 and 34 (file check), so each country needs a bounding-box read and a clip to its boundary.
+- Area is in square metres (`metrics:area`), not hectares. Divide by 10,000 to get hectares. Note that the FTW benchmark paper (arXiv 2409.16252) says hectares. The files, not the paper, are the authority here.
+- Perimeter is in metres (`metrics:perimeter`).
+- The confidence field is named `score`. It holds whole numbers from 0 to 100 and is not calibrated. The paper does not list a confidence field at all, so this comes from the file and the dataset page, and it is a file check.
+- Geometry is stored as Polygon in the sampled files. The schema should accept MultiPolygon too, using `ST_Multi`.
+- The FTW labels cover annual crops only. Permanent crops, pasture, and fallow land are excluded. Keep this in mind when comparing to FAOSTAT's total cropland.
+
+**FAOSTAT (RL domain, Item 6620, Element 5110)**
+- Area is in thousands of hectares. Multiply by 1000 to get hectares.
+- Slovakia 2021 is 1344 (thousand hectares) in the Land Use bulk download. This is a file check.
+
+**Country codes**
+- Slovakia: ISO2 SK, ISO3 SVK, M49 703, FAO 199
+- Croatia: ISO2 HR, ISO3 HRV, M49 191, FAO 98
+- Slovenia: ISO2 SI, ISO3 SVN, M49 705, FAO 198
+
+Croatia and Slovenia FAO codes are confirmed against the FAOSTAT area-code file only if the team has checked it. Confirm before the report.
 
 ## Design decisions
 
@@ -58,13 +82,12 @@ The script drops and recreates the tables, so it is safe to re-run on a clean da
 
 ## Open items
 
-These need to be checked against the downloaded files before the data is loaded:
+These still need a decision or a check before the data is loaded:
 
-- Field area units (the FTW paper says hectares; confirm in the files)
-- Whether FTW has a confidence/score column, and its name and range
-- Whether field geometries are Polygon or MultiPolygon
-- Croatia and Slovenia FAO area codes (currently not confirmed)
-- FAOSTAT area units (thousands of hectares)
+- Whether FAOSTAT `item` and `element` are stored as text (`'Cropland'`, `'Area'`) or codes (`'6620'`, `'5110'`). The demo SELECT assumes text. Confirm with the loader.
+- Croatia and Slovenia FAO codes: confirm against the FAOSTAT area-code file.
+- The unique key on FAOStatRL and the MultiPolygon geometry types, to be added to `schema.sql`.
+- The DisagreementResult unit: FTW area is in m² and FAOSTAT is in 1000 ha. Convert both to hectares before computing `diff_percent`.
 
 ## Team
 
