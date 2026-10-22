@@ -1,0 +1,11 @@
+DELETE FROM FTWFieldPolygon
+WHERE region_id IS NULL AND area = 49306;
+DELETE 1
+SELECT COUNT(*) AS test_rows_left
+FROM FTWFieldPolygon
+WHERE region_id IS NULL AND area = 49306;
+ test_rows_left 
+----------------
+              0
+(1 row)
+
