@@ -40,6 +40,12 @@ The script drops and recreates the tables, so it is safe to re-run on a clean da
 | `"User"` | App users |
 | `QueryLog` | Natural-language questions and the SQL the agent generated |
 
+## Design decisions
+
+- **Delete rules.** The reference chain (Country, AdminRegion, FTWFieldPolygon, FAOStatRL, DisagreementResult) uses the default RESTRICT rule. Deleting a country fails until its child rows are removed, so research data can't be lost by accident. QueryLog uses `ON DELETE CASCADE` from `"User"`, because a user's logs belong to that user.
+- **Unique keys.** DisagreementResult is unique on (country, region or -1, year). Planned: FAOStatRL unique on (country, item, element, year). Not yet in `schema.sql`.
+- **Geometry.** Planned: FTW and AdminRegion geometry as `MultiPolygon` in 4326, so loads accept either Polygon or MultiPolygon input. Not yet in `schema.sql`, which still has `Polygon` for FTW.
+
 ## Data sources
 
 - FTW vector data: https://source.coop/ftw/global-data-2e

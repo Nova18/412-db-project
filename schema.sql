@@ -19,7 +19,7 @@ CREATE TABLE Country (
 
 CREATE TABLE AdminRegion (
     region_id   SERIAL PRIMARY KEY,
-    country_id  INTEGER     NOT NULL REFERENCES Country(country_id) ON DELETE CASCADE,
+    country_id  INTEGER     NOT NULL REFERENCES Country(country_id),
     code        VARCHAR(20),
     name        VARCHAR(50) NOT NULL,
     shape       geometry(MultiPolygon, 4326) NOT NULL
