@@ -62,13 +62,13 @@ These come from checking the sources and the downloaded files. Re-verify any ite
 - Croatia: ISO2 HR, ISO3 HRV, M49 191, FAO 98
 - Slovenia: ISO2 SI, ISO3 SVN, M49 705, FAO 198
 
-Croatia and Slovenia FAO codes are confirmed against the FAOSTAT area-code file only if the team has checked it. Confirm before the report.
+The Croatia (98) and Slovenia (198) FAO codes match the FAOSTAT area-code file.
 
 ## Design decisions
 
-- **Delete rules.** The reference chain (Country, AdminRegion, FTWFieldPolygon, FAOStatRL, DisagreementResult) uses the default RESTRICT rule. Deleting a country fails until its child rows are removed, so research data can't be lost by accident. QueryLog uses `ON DELETE CASCADE` from `"User"`, because a user's logs belong to that user.
-- **Unique keys.** DisagreementResult is unique on (country, region or -1, year). Planned: FAOStatRL unique on (country, item, element, year). Not yet in `schema.sql`.
-- **Geometry.** Planned: FTW and AdminRegion geometry as `MultiPolygon` in 4326, so loads accept either Polygon or MultiPolygon input. Not yet in `schema.sql`, which still has `Polygon` for FTW.
+- **Delete rules.** The reference chain (Country, AdminRegion, FTWFieldPolygon, FAOStatRL, DisagreementResult) uses `ON DELETE RESTRICT`. Deleting a country fails until its child rows are removed, so research data can't be lost by accident. QueryLog uses `ON DELETE CASCADE` from `"User"`, because a user's logs belong to that user.
+- **Unique keys.** DisagreementResult is unique on (country, region or -1, year). FAOStatRL is unique on (country, item, element, year).
+- **Geometry.** FTW and AdminRegion geometry are `MultiPolygon` in 4326. Wrap loads with `ST_Multi()` so Polygon input is accepted.
 
 ## Data sources
 
@@ -85,8 +85,6 @@ Croatia and Slovenia FAO codes are confirmed against the FAOSTAT area-code file 
 These still need a decision or a check before the data is loaded:
 
 - Whether FAOSTAT `item` and `element` are stored as text (`'Cropland'`, `'Area'`) or codes (`'6620'`, `'5110'`). The demo SELECT assumes text. Confirm with the loader.
-- Croatia and Slovenia FAO codes: confirm against the FAOSTAT area-code file.
-- The unique key on FAOStatRL and the MultiPolygon geometry types, to be added to `schema.sql`.
 - The DisagreementResult unit: FTW area is in m² and FAOSTAT is in 1000 ha. Convert both to hectares before computing `diff_percent`.
 
 ## Team
