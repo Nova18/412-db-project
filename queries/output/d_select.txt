@@ -1,34 +1,16 @@
--- not run yet, tables are empty until the data is loaded
--- EXPLAIN just to check the query is valid
-
-EXPLAIN SELECT c.name AS country,
+SELECT c.name AS country,
        COUNT(*) AS ftw_fields,
-       ROUND(SUM(f.area)::numeric / 10000) AS ftw_cropland_ha,
-       (SELECT s.area * 1000 FROM FAOStatRL s
-        WHERE s.country_id = c.country_id AND s.year = 2021
+       ROUND(SUM(f.area)::numeric) AS ftw_cropland_ha,
+       (SELECT s.area FROM FAOStatRL s
+        WHERE s.country_id = c.country_id AND s.year = 2024
           AND s.item = 'Cropland' AND s.element = 'Area') AS fao_cropland_ha
 FROM FTWFieldPolygon f
 JOIN AdminRegion a ON a.region_id = f.region_id
 JOIN Country c ON c.country_id = a.country_id
-WHERE c.iso3 = 'SVK' AND f.prediction_year = 2021
+WHERE c.iso3 = 'SVK' AND f.prediction_year = 2024
 GROUP BY c.country_id, c.name;
-                                                                    QUERY PLAN                                                                    
---------------------------------------------------------------------------------------------------------------------------------------------------
- GroupAggregate  (cost=22.69..30.89 rows=1 width=170)
-   Group Key: c.country_id
-   ->  Sort  (cost=22.69..22.70 rows=1 width=130)
-         Sort Key: c.country_id
-         ->  Nested Loop  (cost=8.33..22.68 rows=1 width=130)
-               ->  Hash Join  (cost=8.18..22.35 rows=1 width=126)
-                     Hash Cond: (a.country_id = c.country_id)
-                     ->  Seq Scan on adminregion a  (cost=0.00..13.30 rows=330 width=8)
-                     ->  Hash  (cost=8.17..8.17 rows=1 width=122)
-                           ->  Index Scan using country_iso3_key on country c  (cost=0.15..8.17 rows=1 width=122)
-                                 Index Cond: ((iso3)::text = 'SVK'::text)
-               ->  Index Scan using idx_ftw_region_year on ftwfieldpolygon f  (cost=0.15..0.32 rows=1 width=12)
-                     Index Cond: ((region_id = a.region_id) AND (prediction_year = 2021))
-   SubPlan 1
-     ->  Index Scan using faostatrl_country_id_item_element_year_key on faostatrl s  (cost=0.14..8.17 rows=1 width=8)
-           Index Cond: ((country_id = c.country_id) AND ((item)::text = 'Cropland'::text) AND ((element)::text = 'Area'::text) AND (year = 2021))
-(16 rows)
+ country  | ftw_fields | ftw_cropland_ha | fao_cropland_ha 
+----------+------------+-----------------+-----------------
+ Slovakia |     110855 |         1377630 |         1320000
+(1 row)
 
