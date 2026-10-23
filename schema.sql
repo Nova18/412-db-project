@@ -78,9 +78,9 @@ CREATE TABLE QueryLog (
 -- units, checked against the real FTW and FAOSTAT files
 COMMENT ON COLUMN FTWFieldPolygon.fshape IS 'some FTW fields are MultiPolygon, wrap with ST_Multi() when loading';
 COMMENT ON COLUMN FTWFieldPolygon.conf_score IS 'FTW score column, 0-100';
-COMMENT ON COLUMN FTWFieldPolygon.area IS 'm2';
+COMMENT ON COLUMN FTWFieldPolygon.area IS 'ha';
 COMMENT ON COLUMN FTWFieldPolygon.perimeter IS 'm';
-COMMENT ON COLUMN FAOStatRL.area IS '1000 ha';
+COMMENT ON COLUMN FAOStatRL.area IS 'ha';
 
 CREATE INDEX idx_adminregion_shape ON AdminRegion USING GIST (shape);
 CREATE INDEX idx_ftw_fshape        ON FTWFieldPolygon USING GIST (fshape);
