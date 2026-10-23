@@ -6,35 +6,35 @@
 -- add a test field (fshape is MultiPolygon so wrap it in ST_Multi)
 INSERT INTO FTWFieldPolygon (fshape, conf_score, area, perimeter, prediction_year)
 VALUES (ST_Multi(ST_GeomFromText('POLYGON((21.300 48.500, 21.303 48.500, 21.303 48.502, 21.300 48.502, 21.300 48.500))', 4326)),
-        72, 49306, 888, 2021);
+        72, 4.9306, 888, 2021);
 
 -- check it went in
 SELECT field_id, conf_score, area, perimeter, prediction_year, ST_AsText(fshape) AS shape
 FROM FTWFieldPolygon
-WHERE region_id IS NULL AND area = 49306;
+WHERE region_id IS NULL AND area = 4.9306;
 
 -- b. UPDATE
 
 -- bump the confidence score
 UPDATE FTWFieldPolygon
 SET conf_score = 85
-WHERE region_id IS NULL AND area = 49306;
+WHERE region_id IS NULL AND area = 4.9306;
 
 -- should show 85 now
 SELECT field_id, conf_score, area, prediction_year
 FROM FTWFieldPolygon
-WHERE region_id IS NULL AND area = 49306;
+WHERE region_id IS NULL AND area = 4.9306;
 
 -- c. DELETE
 
 -- remove the test field
 DELETE FROM FTWFieldPolygon
-WHERE region_id IS NULL AND area = 49306;
+WHERE region_id IS NULL AND area = 4.9306;
 
 -- should be 0
 SELECT COUNT(*) AS test_rows_left
 FROM FTWFieldPolygon
-WHERE region_id IS NULL AND area = 49306;
+WHERE region_id IS NULL AND area = 4.9306;
 
 -- d. SELECT
 

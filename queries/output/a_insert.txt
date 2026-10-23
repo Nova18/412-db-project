@@ -1,12 +1,12 @@
 INSERT INTO FTWFieldPolygon (fshape, conf_score, area, perimeter, prediction_year)
 VALUES (ST_Multi(ST_GeomFromText('POLYGON((21.300 48.500, 21.303 48.500, 21.303 48.502, 21.300 48.502, 21.300 48.500))', 4326)),
-        72, 49306, 888, 2021);
+        72, 4.9306, 888, 2021);
 INSERT 0 1
 SELECT field_id, conf_score, area, perimeter, prediction_year, ST_AsText(fshape) AS shape
 FROM FTWFieldPolygon
-WHERE region_id IS NULL AND area = 49306;
- field_id | conf_score | area  | perimeter | prediction_year |                                    shape                                    
-----------+------------+-------+-----------+-----------------+-----------------------------------------------------------------------------
-        1 |      72.00 | 49306 |       888 |            2021 | MULTIPOLYGON(((21.3 48.5,21.303 48.5,21.303 48.502,21.3 48.502,21.3 48.5)))
+WHERE region_id IS NULL AND area = 4.9306;
+ field_id | conf_score |  area  | perimeter | prediction_year |                                    shape                                    
+----------+------------+--------+-----------+-----------------+-----------------------------------------------------------------------------
+   790504 |      72.00 | 4.9306 |       888 |            2021 | MULTIPOLYGON(((21.3 48.5,21.303 48.5,21.303 48.502,21.3 48.502,21.3 48.5)))
 (1 row)
 

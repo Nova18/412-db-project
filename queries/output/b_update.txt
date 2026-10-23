@@ -1,12 +1,12 @@
 UPDATE FTWFieldPolygon
 SET conf_score = 85
-WHERE region_id IS NULL AND area = 49306;
+WHERE region_id IS NULL AND area = 4.9306;
 UPDATE 1
 SELECT field_id, conf_score, area, prediction_year
 FROM FTWFieldPolygon
-WHERE region_id IS NULL AND area = 49306;
- field_id | conf_score | area  | prediction_year 
-----------+------------+-------+-----------------
-        1 |      85.00 | 49306 |            2021
+WHERE region_id IS NULL AND area = 4.9306;
+ field_id | conf_score |  area  | prediction_year 
+----------+------------+--------+-----------------
+   790504 |      85.00 | 4.9306 |            2021
 (1 row)
 
