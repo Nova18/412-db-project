@@ -50,3 +50,32 @@ JOIN AdminRegion a ON a.region_id = f.region_id
 JOIN Country c ON c.country_id = a.country_id
 WHERE c.iso3 = 'SVK' AND f.prediction_year = 2024
 GROUP BY c.country_id, c.name;
+
+-- e. DisagreementResult: INSERT (computed) + 2nd SELECT
+
+-- compute disagreement values for all three pilot countries and load into DisagreementResult
+INSERT INTO DisagreementResult (country_id, region_id, year, predicted_area, crop_area, diff_percent, avg_confidence)
+SELECT
+    ADMINREGION.country_id AS CountryId,
+    NULL AS RegionId,
+    FTWFIELDPOLYGON.prediction_year AS Year,
+    SUM(FTWFIELDPOLYGON.area) AS ModelArea,
+    FAOSTATRL.area AS CropArea,
+    ROUND( CAST( ((SUM(FTWFIELDPOLYGON.area) - FAOSTATRL.area) / FAOSTATRL.area) * 100 AS NUMERIC ), 2) AS DiffPercent,
+    AVG(FTWFIELDPOLYGON.conf_score) AS AvgConfidence
+FROM FTWFIELDPOLYGON, ADMINREGION, FAOSTATRL
+WHERE FTWFIELDPOLYGON.region_id = ADMINREGION.region_id
+  AND ADMINREGION.country_id = FAOSTATRL.country_id
+  AND FTWFIELDPOLYGON.prediction_year = FAOSTATRL.year
+  AND FAOSTATRL.item = 'Cropland'
+  AND FAOSTATRL.element = 'Area'
+GROUP BY ADMINREGION.country_id, FTWFIELDPOLYGON.prediction_year, FAOSTATRL.area;
+
+-- check it went in
+SELECT * FROM DisagreementResult;
+
+-- rank the three pilot countries by size of disagreement between FTW and FAOSTAT 
+SELECT COUNTRY.name AS CountryName, DISAGREEMENTRESULT.year AS Year, DISAGREEMENTRESULT.diff_percent AS DiffPercent, DISAGREEMENTRESULT.avg_confidence AS AvgConfidence
+FROM DISAGREEMENTRESULT, COUNTRY
+WHERE DISAGREEMENTRESULT.country_id = COUNTRY.country_id
+ORDER BY DISAGREEMENTRESULT.diff_percent DESC;
