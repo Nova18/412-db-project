@@ -38,15 +38,15 @@ WHERE region_id IS NULL AND area = 49306;
 
 -- d. SELECT
 
--- FTW vs FAOSTAT cropland for Slovakia 2021, both in ha (FTW m2 / 10000, FAO 1000 ha * 1000)
+-- FTW vs FAOSTAT cropland for Slovakia 2024, both in ha (both columns already stored in ha)
 SELECT c.name AS country,
        COUNT(*) AS ftw_fields,
-       ROUND(SUM(f.area)::numeric / 10000) AS ftw_cropland_ha,
-       (SELECT s.area * 1000 FROM FAOStatRL s
-        WHERE s.country_id = c.country_id AND s.year = 2021
+       ROUND(SUM(f.area)::numeric) AS ftw_cropland_ha,
+       (SELECT s.area FROM FAOStatRL s
+        WHERE s.country_id = c.country_id AND s.year = 2024
           AND s.item = 'Cropland' AND s.element = 'Area') AS fao_cropland_ha
 FROM FTWFieldPolygon f
 JOIN AdminRegion a ON a.region_id = f.region_id
 JOIN Country c ON c.country_id = a.country_id
-WHERE c.iso3 = 'SVK' AND f.prediction_year = 2021
+WHERE c.iso3 = 'SVK' AND f.prediction_year = 2024
 GROUP BY c.country_id, c.name;
