@@ -90,3 +90,6 @@ INSERT INTO Country (iso2, iso3, m49_code, fao_area_code, name) VALUES
     ('SK', 'SVK', 703, 199, 'Slovakia'),
     ('HR', 'HRV', 191,  98, 'Croatia'),
     ('SI', 'SVN', 705, 198, 'Slovenia');
+
+COMMENT ON COLUMN FAOStatRL.item IS 'FAOSTAT item text; Cropland = item code 6620';
+COMMENT ON COLUMN FAOStatRL.element IS 'FAOSTAT element text; Area = element code 5110';
