@@ -14,6 +14,9 @@ app = FastAPI(title="FTW vs FAOSTAT API")
 app.add_middleware(CORSMiddleware, allow_origins=["*"],
                    allow_methods=["*"], allow_headers=["*"])
 
+from agent_routes import router as agent_router  # LLM agent: POST /chat
+app.include_router(agent_router)
+
 # matches a country by name, ISO2 or ISO3 (e.g. "Slovakia", "SK", "SVK")
 COUNTRY = ("(LOWER(c.name) = LOWER(%(country)s) OR c.iso2 = UPPER(%(country)s)"
            " OR c.iso3 = UPPER(%(country)s))")

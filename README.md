@@ -102,3 +102,43 @@ These still need a decision or a check before the data is loaded:
 3. Run `./setup.sh` from the repo root. It creates a `cse412_project` database and loads everything.
    - Different database name: `DB_NAME=mydb ./setup.sh`
    - Postgres not on your PATH: `PG_BIN=/opt/homebrew/opt/postgresql@17/bin ./setup.sh`
+
+## Running the app
+
+Run these after the database is set up (see Database setup above). Use three terminals, or run them one after another.
+
+**Backend and agent** (FastAPI, serves the table endpoints and `POST /chat`)
+
+```bash
+cd backend
+python3 -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+export GEMINI_API_KEY="your-key"          # get one at https://aistudio.google.com/apikey
+uvicorn main:app --reload                 # http://localhost:8000 (docs at /docs)
+```
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `GEMINI_API_KEY` | none (required for `/chat`) | Gemini API key. Set it in the shell, never commit it. |
+| `LLM_PROVIDER` | `gemini` | `gemini` or `createai` (`createai` is a stub until the ASU client is added in `backend/agent.py`) |
+| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model name |
+| `DATABASE_URL` | `dbname=cse412_project` | Postgres connection string |
+
+The agent code is in `backend/agent.py` (loop), `backend/tools.py` (the 5 tools) and `backend/agent_routes.py` (`/chat`). The tests need no database or API key. They use Python's built-in `unittest`, so `pytest` is not required (and is not installed). Run them from the `backend` folder, with the venv active:
+
+```bash
+cd backend
+python -m unittest discover -s tests
+```
+
+Use the full command: plain `python -m unittest` finds no tests.
+
+**Frontend** (React + Vite, needs Node 20+)
+
+```bash
+cd frontend
+npm install
+npm run dev                               # http://localhost:5173
+```
+
+The frontend calls `http://localhost:8000` by default. To point it elsewhere, set `VITE_API_URL` (for example `VITE_API_URL=http://localhost:9000 npm run dev`). Create or pick a user on the Users page before using Chat.
