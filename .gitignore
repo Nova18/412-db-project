@@ -2,3 +2,8 @@ db/*.sql.gz
 .DS_Store
 backend/venv/
 __pycache__/
+
+# secrets (API keys)
+.env
+backend/.env
+frontend/.env*
