@@ -93,3 +93,12 @@ These still need a decision or a check before the data is loaded:
 - Data acquisition and loading: Karan
 - SQL queries: Bernice
 - DisagreementResult computation and report assembly: Angelina
+
+## Database setup
+
+1. Install PostgreSQL 17+ with PostGIS.
+2. Download the database dump (635 MB) into `db/`:
+   https://drive.google.com/file/d/1QjGwAf_bLAAl2FWOuWDOkXnKm-A16axh/view?usp=sharing
+3. Run `./setup.sh` from the repo root. It creates a `cse412_project` database and loads everything.
+   - Different database name: `DB_NAME=mydb ./setup.sh`
+   - Postgres not on your PATH: `PG_BIN=/opt/homebrew/opt/postgresql@17/bin ./setup.sh`
